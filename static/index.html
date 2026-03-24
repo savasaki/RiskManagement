@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Risk Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#09090B;--card:rgba(255,255,255,0.04);--card2:rgba(255,255,255,0.06);--brd:rgba(255,255,255,0.08);--focus:#8B5CF6;--txt:#FAFAFA;--muted:#A1A1AA;--dim:#52525B;--accent:#8B5CF6;--acc2:#3B82F6;--grad:linear-gradient(135deg,#8B5CF6,#3B82F6);--low:#34D399;--low-bg:rgba(52,211,153,.1);--med:#FBBF24;--med-bg:rgba(251,191,36,.1);--high:#F97316;--high-bg:rgba(249,115,22,.1);--crit:#EF4444;--crit-bg:rgba(239,68,68,.1);--open:#818CF8;--open-bg:rgba(129,140,248,.12);--mit:#FBBF24;--mit-bg:rgba(251,191,36,.1);--closed:#52525B;--closed-bg:rgba(82,82,91,.15);--r:8px;--font:'Inter',sans-serif;--mono:'JetBrains Mono',monospace}
+html{font-size:14px}body{font-family:var(--font);background:var(--bg);color:var(--txt);min-height:100vh;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;top:-20%;left:-10%;width:500px;height:500px;background:radial-gradient(circle,rgba(139,92,246,.12)0%,transparent 70%);border-radius:50%;pointer-events:none}
+body::after{content:'';position:fixed;bottom:-15%;right:-5%;width:600px;height:600px;background:radial-gradient(circle,rgba(59,130,246,.08)0%,transparent 70%);border-radius:50%;pointer-events:none}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:#27272A;border-radius:3px}
+a{color:var(--accent);text-decoration:none}
+.app{max-width:1280px;margin:0 auto;padding:20px;position:relative;z-index:1}
+/* Header */
+.hdr{display:flex;align-items:center;justify-content:space-between;padding-bottom:16px;border-bottom:1px solid var(--brd);margin-bottom:20px;flex-wrap:wrap;gap:10px}
+.hdr-left{display:flex;align-items:center;gap:10px}
+.logo{width:38px;height:38px;background:var(--grad);border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:#fff}
+.hdr h1{font-size:1.2rem;font-weight:600;letter-spacing:-.02em}
+.hdr-sub{font-size:.78rem;color:var(--dim)}
+.hdr-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border:1px solid var(--brd);border-radius:6px;background:var(--card);color:var(--muted);font:500 .82rem var(--font);cursor:pointer;transition:.15s}
+.btn:hover{background:var(--card2);color:var(--txt)}
+.btn-p{background:var(--grad);color:#fff;border:none}.btn-p:hover{opacity:.9}
+.btn-d{color:var(--crit)}.btn-d:hover{background:var(--crit-bg)}
+.btn-sm{padding:5px 10px;font-size:.78rem}
+/* Tabs */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--brd);margin-bottom:16px}
+.tab{padding:8px 16px;font:500 .84rem var(--font);color:var(--dim);border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer;transition:.15s;background:none;border-top:none;border-left:none;border-right:none}
+.tab:hover{color:var(--txt)}.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+/* Cards */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin-bottom:16px}
+.sc{background:var(--card);backdrop-filter:blur(12px);border:1px solid var(--brd);border-radius:var(--r);padding:14px 16px}
+.sc-l{font-size:.7rem;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;font-weight:500}
+.sc-v{font-size:1.5rem;font-weight:600;font-family:var(--mono);letter-spacing:-.02em}
+/* Table */
+.tw{background:var(--card);backdrop-filter:blur(12px);border:1px solid var(--brd);border-radius:10px;overflow:hidden;margin-bottom:16px}
+table{width:100%;border-collapse:collapse}
+thead th{padding:9px 12px;text-align:left;font-weight:500;font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);border-bottom:1px solid var(--brd)}
+tbody tr{border-bottom:1px solid rgba(255,255,255,.04);cursor:pointer;transition:.15s}
+tbody tr:hover{background:rgba(255,255,255,.03)}
+td{padding:10px 12px;font-size:.86rem;vertical-align:middle}
+.tc{text-align:center}
+/* Badges */
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:4px;font-size:.68rem;font-weight:600;text-transform:uppercase}
+.b-low{color:var(--low);background:var(--low-bg)}.b-med{color:var(--med);background:var(--med-bg)}
+.b-high{color:var(--high);background:var(--high-bg)}.b-crit{color:var(--crit);background:var(--crit-bg)}
+.b-open{color:var(--open);background:var(--open-bg)}.b-mit{color:var(--mit);background:var(--mit-bg)}
+.b-closed{color:var(--closed);background:var(--closed-bg)}
+.b-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.b-open .b-dot{background:var(--open)}.b-mit .b-dot{background:var(--mit)}.b-closed .b-dot{background:var(--closed)}
+/* Pips */
+.pips{display:flex;gap:2px}.pip{width:6px;height:14px;border-radius:2px;background:#27272A}
+.pips[data-v="1"] .pip:nth-child(-n+1),.pips[data-v="2"] .pip:nth-child(-n+2),.pips[data-v="3"] .pip:nth-child(-n+3),.pips[data-v="4"] .pip:nth-child(-n+4),.pips[data-v="5"] .pip:nth-child(-n+5){background:var(--c)}
+/* Grad text */
+.gt{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+/* Modal */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:1000;opacity:0;visibility:hidden;transition:.2s;padding:16px}
+.mo.on{opacity:1;visibility:visible}
+.md{background:#18181B;border:1px solid var(--brd);border-radius:12px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 80px rgba(0,0,0,.6)}
+.md-h{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 0}
+.md-h h2{font-size:1.05rem;font-weight:600}
+.md-b{padding:14px 20px}
+.md-f{display:flex;justify-content:flex-end;gap:8px;padding:0 20px 16px}
+/* Form */
+.fg{margin-bottom:12px}.fg.full{grid-column:1/-1}
+.fl{display:block;font-size:.7rem;font-weight:500;color:var(--dim);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+.fi,.ft,.fs{width:100%;padding:7px 10px;background:rgba(255,255,255,.05);border:1px solid var(--brd);border-radius:6px;color:var(--txt);font:.86rem var(--font);outline:none;transition:.15s}
+.fi:focus,.ft:focus,.fs:focus{border-color:var(--focus);box-shadow:0 0 0 3px rgba(139,92,246,.15)}
+.ft{resize:vertical;min-height:56px;line-height:1.5}
+.fs{appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2352525B' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center}
+.fs option{background:#18181B;color:#FAFAFA}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sp{display:flex;align-items:center;gap:12px;padding:10px 14px;margin-bottom:12px;background:rgba(255,255,255,.03);border-radius:6px;border:1px solid var(--brd)}
+.sp-n{font:600 1.4rem var(--mono);letter-spacing:-.02em}.sp-l{font-size:.76rem;color:var(--dim)}.sp-b{margin-left:auto}
+/* Matrix */
+.mx{margin-top:16px;background:var(--card);backdrop-filter:blur(12px);border:1px solid var(--brd);border-radius:10px;padding:16px}
+.mx h3{font-size:.88rem;font-weight:600;margin-bottom:12px}
+.mg{display:grid;grid-template-columns:36px repeat(5,1fr);grid-template-rows:repeat(5,56px) 26px;gap:3px;max-width:640px}
+.ml{display:flex;align-items:center;justify-content:center;font:600 .82rem var(--mono);color:var(--dim)}
+.mc{border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 .92rem var(--mono);position:relative;transition:.15s}
+.mc:hover{transform:scale(1.05)}
+.mc .dn{position:absolute;top:2px;right:4px;font-size:.6rem;font-weight:700;width:16px;height:16px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.12)}
+.mc.low{background:var(--low-bg);color:var(--low);border:1px solid rgba(52,211,153,.2)}
+.mc.med{background:var(--med-bg);color:var(--med);border:1px solid rgba(251,191,36,.2)}
+.mc.high{background:var(--high-bg);color:var(--high);border:1px solid rgba(249,115,22,.2)}
+.mc.crit{background:var(--crit-bg);color:var(--crit);border:1px solid rgba(239,68,68,.2)}
+/* History */
+.hi{display:flex;gap:8px;padding:8px 0;border-bottom:1px solid var(--brd);font-size:.82rem}
+.hi:last-child{border-bottom:none}
+.hd{width:7px;height:7px;border-radius:50%;background:var(--accent);margin-top:5px;flex-shrink:0}
+.hf{color:var(--dim);font-weight:500;font-size:.7rem;text-transform:uppercase;letter-spacing:.04em}
+.hv{display:flex;align-items:center;gap:5px;margin-top:2px}
+.ho{color:var(--crit);text-decoration:line-through;opacity:.7}.hn{color:var(--low);font-weight:600}
+.ht{color:var(--dim);font-size:.7rem;margin-top:2px}
+/* Empty */
+.empty{text-align:center;padding:36px 16px;color:var(--dim);font-size:.88rem}
+/* Toast */
+.toasts{position:fixed;top:16px;right:16px;z-index:2000;display:flex;flex-direction:column;gap:6px}
+.toast{padding:8px 14px;border-radius:6px;background:#18181B;border:1px solid var(--brd);color:var(--txt);font-size:.82rem;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:ti .3s,to .3s 2.7s forwards;display:flex;align-items:center;gap:6px}
+.toast.ok{border-left:3px solid var(--low)}.toast.ok::before{content:'✓';color:var(--low);font-weight:700}
+.toast.err{border-left:3px solid var(--crit)}.toast.err::before{content:'✕';color:var(--crit);font-weight:700}
+@keyframes ti{from{opacity:0;transform:translateX(30px)}}@keyframes to{to{opacity:0;transform:translateX(30px)}}
+/* Select screen */
+.sel-screen{display:flex;align-items:center;justify-content:center;min-height:80vh;flex-direction:column;gap:20px}
+.sel-box{background:var(--card);border:1px solid var(--brd);border-radius:12px;padding:32px;width:100%;max-width:400px;backdrop-filter:blur(12px)}
+.sel-box h2{font-size:1.1rem;font-weight:600;margin-bottom:16px;text-align:center}
+@media(max-width:768px){.stats{grid-template-columns:repeat(2,1fr)}.fr{grid-template-columns:1fr}.tw{overflow-x:auto}table{min-width:700px}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+const API='/api/v1';
+let currentUser=null,users=[],projects=[],currentProject=null,tasks=[],categories=[],risks=[],view='risks';
+
+// ── API helpers ──
+async function GET(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()}
+async function POST(u,b){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok){const e=await r.json();throw new Error(e.detail||JSON.stringify(e))}return r.json()}
+async function PUT(u,b){const r=await fetch(u,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok){const e=await r.json();throw new Error(e.detail||JSON.stringify(e))}return r.json()}
+async function DEL(u){const r=await fetch(u,{method:'DELETE'});if(!r.ok&&r.status!==204)throw new Error(r.status)}
+
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function toast(m,t='ok'){const d=document.createElement('div');d.className=`toast ${t}`;d.textContent=m;document.getElementById('toasts').appendChild(d);setTimeout(()=>d.remove(),3200)}
+function lv(s){return s>=15?'crit':s>=9?'high':s>=4?'med':'low'}
+function lvRu(l){return{low:'Низкий',med:'Средний',high:'Высокий',crit:'Критический'}[l]}
+function stCls(s){return{Open:'open',Mitigation:'mit',Closed:'closed'}[s]||'closed'}
+function stRu(s){return{Open:'Открыт',Mitigation:'В работе',Closed:'Закрыт'}[s]||s}
+function isMgr(){return currentUser&&currentUser.role==='Менеджер'}
+function pips(v,c){return`<div class="pips" data-v="${v}" style="--c:var(--${c})">${'<div class="pip"></div>'.repeat(5)}</div>`}
+
+// ── INIT ──
+async function init(){
+    try{users=await GET(`${API}/users/`)}catch(e){users=[]}
+    try{categories=await GET(`${API}/categories/`)}catch(e){categories=[]}
+    if(!users.length||!currentUser) showUserSelect();
+    else await loadDashboard();
+}
+
+function showUserSelect(){
+    document.getElementById('app').innerHTML=`
+    <div class="sel-screen">
+        <div class="logo" style="width:56px;height:56px;font-size:24px;border-radius:12px">R</div>
+        <div class="sel-box">
+            <h2>Выберите пользователя</h2>
+            ${users.length?`<select class="fs" id="selUser" style="margin-bottom:12px">${users.map(u=>`<option value="${u.id}">${esc(u.name)} (${u.role})</option>`).join('')}</select>
+            <button class="btn btn-p" style="width:100%" onclick="selectUser()">Войти</button>`
+            :'<p style="color:var(--dim)">Нет пользователей. Перезапустите сервер.</p>'}
+        </div>
+    </div>`;
+}
+
+async function selectUser(){
+    const id=+document.getElementById('selUser').value;
+    currentUser=users.find(u=>u.id===id);
+    currentProject=null;
+    await loadDashboard();
+}
+
+// ── DASHBOARD ──
+async function loadDashboard(){
+    try{projects=await GET(`${API}/projects/?user_id=${currentUser.id}`)}catch(e){projects=[]}
+    // Проверяем что текущий проект доступен этому пользователю
+    if(currentProject){
+        const still=projects.find(p=>p.id===currentProject.id);
+        if(!still) currentProject=null;
+    }
+    if(!currentProject&&projects.length) currentProject=projects[0];
+    if(currentProject){
+        try{tasks=await GET(`${API}/tasks/?project_id=${currentProject.id}`)}catch(e){tasks=[]}
+        try{risks=await GET(`${API}/risks/?project_id=${currentProject.id}`)}catch(e){risks=[]}
+    }else{tasks=[];risks=[]}
+    render();
+}
+
+function render(){
+    const app=document.getElementById('app');
+    app.innerHTML=`
+    <header class="hdr">
+        <div class="hdr-left">
+            <div class="logo">R</div>
+            <div><h1>Управление рисками</h1><div class="hdr-sub">${esc(currentUser.name)} · ${currentUser.role}</div></div>
+        </div>
+        <div class="hdr-right">
+            <select class="fs" style="min-width:180px" onchange="switchProject(this.value)">
+                ${projects.map(p=>`<option value="${p.id}" ${currentProject&&currentProject.id===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}
+            </select>
+            <button class="btn" onclick="openModal('projModal');fillProjForm()" ${isMgr()?'':'style="display:none"'}>+ Проект</button>
+            <button class="btn" onclick="showUserSelect()">Сменить пользователя</button>
+        </div>
+    </header>
+    <div class="tabs">
+        <button class="tab ${view==='risks'?'active':''}" onclick="view='risks';render()">Риски</button>
+        <button class="tab ${view==='tasks'?'active':''}" onclick="view='tasks';render()">Задачи</button>
+        <button class="tab ${view==='matrix'?'active':''}" onclick="view='matrix';render()">Матрица</button>
+        <button class="tab ${view==='project'?'active':''}" onclick="view='project';render()">Проект</button>
+        ${isMgr()?`<button class="tab ${view==='users'?'active':''}" onclick="view='users';render()">Пользователи</button>`:''}
+    </div>
+    <div id="content">${view==='risks'?renderRisks():view==='tasks'?renderTasks():view==='matrix'?renderMatrix():view==='users'?renderUsers():renderProjectInfo()}</div>
+    ${renderModals()}`;
+    afterRender();
+}
+
+async function switchProject(id){
+    currentProject=projects.find(p=>p.id===+id);
+    tasks=await GET(`${API}/tasks/?project_id=${id}`);
+    risks=await GET(`${API}/risks/?project_id=${id}`);
+    render();
+}
+
+// ── RISKS VIEW ──
+function getFilteredRisks(){
+    const q=(document.getElementById('rSearch')?.value||'').toLowerCase();
+    const st=document.getElementById('rFilterStatus')?.value||'';
+    const lvl=document.getElementById('rFilterLevel')?.value||'';
+    const cat=document.getElementById('rFilterCat')?.value||'';
+    const[sB,sO]=(document.getElementById('rSort')?.value||'risk_score-desc').split('-');
+    let f=risks.filter(r=>{
+        if(q&&!r.title.toLowerCase().includes(q)&&!(r.owner_name||'').toLowerCase().includes(q))return false;
+        if(st&&r.status!==st)return false;
+        if(lvl&&lv(r.risk_score)!==lvl)return false;
+        if(cat&&String(r.category_id)!==cat)return false;
+        return true;
+    });
+    f.sort((a,b)=>{let va=a[sB],vb=b[sB];if(typeof va==='string'){va=(va||'').toLowerCase();vb=(vb||'').toLowerCase()}return va<vb?(sO==='asc'?-1:1):va>vb?(sO==='asc'?1:-1):0});
+    return f;
+}
+
+function renderRisks(){
+    const active=risks.filter(r=>r.status!=='Closed');
+    const cr=active.filter(r=>lv(r.risk_score)==='crit').length;
+    const hi=active.filter(r=>lv(r.risk_score)==='high').length;
+    const op=risks.filter(r=>r.status==='Open').length;
+    const avg=active.length?(active.reduce((s,r)=>s+r.risk_score,0)/active.length).toFixed(1):'—';
+    const filtered=getFilteredRisks();
+    return`
+    <div class="stats">
+        <div class="sc"><div class="sc-l">Всего рисков</div><div class="sc-v">${risks.length}</div></div>
+        <div class="sc"><div class="sc-l">Открытые</div><div class="sc-v" style="color:var(--open)">${op}</div></div>
+        <div class="sc"><div class="sc-l">Критические</div><div class="sc-v" style="color:var(--crit)">${cr}</div></div>
+        <div class="sc"><div class="sc-l">Высокие</div><div class="sc-v" style="color:var(--high)">${hi}</div></div>
+        <div class="sc"><div class="sc-l">Средний Score</div><div class="sc-v gt">${avg}</div></div>
+    </div>
+    <div style="margin-bottom:8px">
+        <input class="fi" id="rSearch" placeholder="Поиск по названию или ответственному…" oninput="rerenderRisks()" style="width:100%">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-bottom:12px">
+        <select class="fs" id="rFilterStatus" onchange="rerenderRisks()"><option value="">Все статусы</option><option value="Open">Открыт</option><option value="Mitigation">В работе</option><option value="Closed">Закрыт</option></select>
+        <select class="fs" id="rFilterLevel" onchange="rerenderRisks()"><option value="">Все уровни</option><option value="low">Низкий</option><option value="med">Средний</option><option value="high">Высокий</option><option value="crit">Критический</option></select>
+        <select class="fs" id="rFilterCat" onchange="rerenderRisks()"><option value="">Все категории</option>${categories.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>
+        <select class="fs" id="rSort" onchange="rerenderRisks()"><option value="risk_score-desc">По риску ↓</option><option value="risk_score-asc">По риску ↑</option><option value="created_at-desc">Сначала новые</option><option value="created_at-asc">Сначала старые</option><option value="title-asc">Название А-Я</option></select>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+        <button class="btn btn-p" onclick="openRiskForm()">+ Добавить риск</button>
+        <button class="btn" onclick="exportXLSX()">Экспорт Excel</button>
+    </div>
+    <div class="tw"><table><thead><tr>
+        <th>Название</th><th>Категория</th><th>Вер.</th><th>Вл.</th><th>Score</th><th>Уровень</th><th>Статус</th><th>Ответств.</th><th>Задача</th><th></th>
+    </tr></thead><tbody>${filtered.length?filtered.map(r=>{const l=lv(r.risk_score);return`
+        <tr onclick="showRiskDetail(${r.id})">
+            <td style="font-weight:500;max-width:200px"><span class="gt">${esc(r.title)}</span></td>
+            <td style="font-size:.8rem;color:var(--muted)">${esc(r.category_name||'—')}</td>
+            <td>${pips(r.probability,l)}</td><td>${pips(r.impact,l)}</td>
+            <td class="tc" style="font-family:var(--mono);font-weight:600;color:var(--${l})">${r.risk_score}</td>
+            <td><span class="badge b-${l}">${lvRu(l)}</span></td>
+            <td><span class="badge b-${stCls(r.status)}"><span class="b-dot"></span>${stRu(r.status)}</span></td>
+            <td style="font-size:.8rem;color:var(--muted)">${esc(r.owner_name||'—')}</td>
+            <td style="font-size:.8rem;color:var(--dim)">${esc(r.task_title||'—')}</td>
+            <td onclick="event.stopPropagation()" style="text-align:right">
+                <button class="btn btn-sm" onclick="openRiskForm(${r.id})">✎</button>
+                ${isMgr()?`<button class="btn btn-sm btn-d" onclick="deleteRisk(${r.id})">✕</button>`:''}
+            </td>
+        </tr>`}).join(''):'<tr><td colspan="10" class="empty">Ничего не найдено. Попробуйте изменить фильтры</td></tr>'}</tbody></table></div>`;
+}
+
+// ── TASKS VIEW ──
+function renderTasks(){
+    return`
+    <div style="margin-bottom:12px"><button class="btn btn-p" onclick="openTaskForm()">+ Добавить задачу</button></div>
+    <div class="tw"><table><thead><tr><th>Задача</th><th>Статус</th><th>Исполнитель</th><th>Рисков</th><th></th></tr></thead>
+    <tbody>${tasks.length?tasks.map(t=>{
+        const rc=risks.filter(r=>r.task_id===t.id).length;
+        const stC={Новая:'open',['В работе']:'mit',Завершена:'closed'}[t.status]||'closed';
+        return`<tr>
+            <td style="font-weight:500">${esc(t.title)}</td>
+            <td><span class="badge b-${stC}"><span class="b-dot"></span>${t.status}</span></td>
+            <td style="color:var(--muted);font-size:.84rem">${esc(t.assignee_name||'—')}</td>
+            <td class="tc" style="font-family:var(--mono)">${rc}</td>
+            <td style="text-align:right">
+                <button class="btn btn-sm" onclick="openTaskForm(${t.id})">✎</button>
+                ${isMgr()?`<button class="btn btn-sm btn-d" onclick="deleteTask(${t.id})">✕</button>`:''}
+            </td></tr>`}).join(''):'<tr><td colspan="5" class="empty">Нет задач</td></tr>'}</tbody></table></div>`;
+}
+
+// ── MATRIX ──
+function renderMatrix(){
+    let h='';
+    for(let i=5;i>=1;i--){h+=`<div class="ml">${i}</div>`;
+        for(let p=1;p<=5;p++){const s=p*i,l=lv(s),cls={low:'low',med:'med',high:'high',crit:'crit'}[l];
+            const cnt=risks.filter(r=>r.probability===p&&r.impact===i&&r.status!=='Closed').length;
+            h+=`<div class="mc ${cls}">${s}${cnt?`<span class="dn">${cnt}</span>`:''}</div>`}}
+    h+='<div></div>';for(let p=1;p<=5;p++)h+=`<div class="ml">${p}</div>`;
+    return`<div class="mx"><h3>Матрица рисков · ${esc(currentProject?.name||'')}</h3>
+    <div style="display:flex;gap:16px;flex-wrap:wrap"><div>
+        <div style="display:flex;gap:5px;margin-bottom:6px"><span style="writing-mode:vertical-lr;transform:rotate(180deg);font-size:.7rem;color:var(--dim);font-weight:500">ВЛИЯНИЕ →</span>
+        <div class="mg">${h}</div></div>
+        <div style="margin-left:42px;font-size:.7rem;color:var(--dim);font-weight:500;text-align:center">ВЕРОЯТНОСТЬ →</div>
+    </div>
+    <div style="font-size:.8rem;color:var(--muted);line-height:2.2">
+        <div><span class="badge b-low">Низкий (1–3)</span> — достаточно наблюдать</div>
+        <div><span class="badge b-med">Средний (4–8)</span> — подготовить план</div>
+        <div><span class="badge b-high">Высокий (9–14)</span> — снижать вероятность</div>
+        <div><span class="badge b-crit">Критический (15–25)</span> — решать первым</div>
+    </div></div></div>`;
+}
+
+// ── PROJECT INFO ──
+function renderProjectInfo(){
+    if(!currentProject)return'<div class="empty">Выберите проект</div>';
+    const p=currentProject;
+    return`
+    <div class="fr" style="gap:16px;margin-bottom:16px">
+        <div class="sc" style="grid-column:1/-1"><div class="sc-l">Проект</div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+                <div style="font-size:1.1rem;font-weight:600">${esc(p.name)}</div>
+                ${isMgr()?`<button class="btn btn-sm" onclick="openEditProject()">✎ Изменить</button>
+                <button class="btn btn-sm btn-d" onclick="deleteProject()">✕ Удалить проект</button>`:''}
+            </div>
+            <div style="font-size:.84rem;color:var(--muted)">${esc(p.description||'Без описания')}</div>
+            <div style="margin-top:8px;display:flex;gap:12px;font-size:.82rem;color:var(--dim)">
+                <span>Статус: <b style="color:var(--txt)">${p.status}</b></span>
+                <span>Участников: <b style="color:var(--txt)">${p.member_count}</b></span>
+                <span>Задач: <b style="color:var(--txt)">${p.task_count}</b></span>
+                <span>Рисков: <b style="color:var(--txt)">${p.risk_count}</b></span>
+            </div>
+        </div>
+    </div>
+    <h3 style="font-size:.9rem;margin-bottom:8px">Участники проекта</h3>
+    <div id="membersList">Загрузка...</div>
+    ${isMgr()?`<div style="margin-top:10px;display:flex;gap:8px">
+        <select class="fs" id="addMemberSelect" style="max-width:200px">${users.filter(u=>u.id).map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select>
+        <button class="btn btn-sm" onclick="addMember()">Добавить</button>
+    </div>`:''}`;
+}
+
+// ── USERS VIEW ──
+function renderUsers(){
+    const mgrs=users.filter(u=>u.role==='Менеджер').length;
+    const emps=users.filter(u=>u.role==='Сотрудник').length;
+    return`
+    <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+        <div class="sc"><div class="sc-l">Всего пользователей</div><div class="sc-v">${users.length}</div></div>
+        <div class="sc"><div class="sc-l">Менеджеры</div><div class="sc-v" style="color:var(--accent)">${mgrs}</div></div>
+        <div class="sc"><div class="sc-l">Сотрудники</div><div class="sc-v" style="color:var(--muted)">${emps}</div></div>
+    </div>
+    <div style="margin-bottom:12px"><button class="btn btn-p" onclick="openUserForm()">+ Добавить пользователя</button></div>
+    <div class="tw"><table><thead><tr><th>Имя</th><th>Email</th><th>Роль</th><th>Дата регистрации</th><th></th></tr></thead>
+    <tbody>${users.map(u=>{
+        const rc=u.role==='Менеджер'?'accent':'muted';
+        return`<tr>
+            <td style="font-weight:500">${esc(u.name)}</td>
+            <td style="color:var(--muted);font-size:.84rem">${esc(u.email)}</td>
+            <td><span class="badge" style="background:var(--${u.role==='Менеджер'?'open':'closed'}bg,var(--card2));color:var(--${rc})">${u.role}</span></td>
+            <td style="color:var(--dim);font-size:.84rem">${u.created_at?new Date(u.created_at).toLocaleDateString('ru-RU'):''}</td>
+            <td style="text-align:right">
+                <button class="btn btn-sm" onclick="openUserForm(${u.id})">✎</button>
+                <button class="btn btn-sm btn-d" onclick="deleteUser(${u.id})">✕</button>
+            </td></tr>`}).join('')}</tbody></table></div>`;
+}
+
+// ── MODALS HTML ──
+function renderModals(){
+    return`
+    <div class="mo" id="riskModal"><div class="md">
+        <div class="md-h"><h2 id="riskModalTitle">Добавить риск</h2><button class="btn btn-sm" onclick="closeModal('riskModal')">✕</button></div>
+        <div class="md-b"><input type="hidden" id="rEditId">
+            <div class="fg"><label class="fl">Название *</label><input class="fi" id="rTitle" maxlength="255"></div>
+            <div class="fg"><label class="fl">Описание</label><textarea class="ft" id="rDesc"></textarea></div>
+            <div class="fr">
+                <div class="fg"><label class="fl">Вероятность *</label><select class="fs" id="rProb" onchange="updSP()">${[1,2,3,4,5].map(i=>`<option value="${i}"${i===3?' selected':''}>${i}</option>`).join('')}</select></div>
+                <div class="fg"><label class="fl">Влияние *</label><select class="fs" id="rImp" onchange="updSP()">${[1,2,3,4,5].map(i=>`<option value="${i}"${i===3?' selected':''}>${i}</option>`).join('')}</select></div>
+            </div>
+            <div class="sp"><div><div class="sp-n" id="spN">9</div><div class="sp-l">Risk Score</div></div><div class="sp-b" id="spB"></div></div>
+            <div class="fr">
+                <div class="fg"><label class="fl">Ответственный *</label><select class="fs" id="rOwner">${users.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select></div>
+                <div class="fg"><label class="fl">Категория</label><select class="fs" id="rCat"><option value="">—</option>${categories.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
+            </div>
+            <div class="fr">
+                <div class="fg"><label class="fl">Задача</label><select class="fs" id="rTask"><option value="">— Общий риск проекта —</option>${tasks.map(t=>`<option value="${t.id}">${esc(t.title)}</option>`).join('')}</select></div>
+                <div class="fg"><label class="fl">Статус</label><select class="fs" id="rStatus"><option value="Open">Открыт</option><option value="Mitigation">В работе</option><option value="Closed">Закрыт</option></select></div>
+            </div>
+            <div class="fg"><label class="fl">Стратегия реагирования</label><textarea class="ft" id="rStrat"></textarea></div>
+        </div>
+        <div class="md-f"><button class="btn" onclick="closeModal('riskModal')">Отмена</button><button class="btn btn-p" onclick="saveRisk()">Сохранить</button></div>
+    </div></div>
+    <div class="mo" id="taskModal"><div class="md" style="max-width:480px">
+        <div class="md-h"><h2 id="taskModalTitle">Добавить задачу</h2><button class="btn btn-sm" onclick="closeModal('taskModal')">✕</button></div>
+        <div class="md-b"><input type="hidden" id="tEditId">
+            <div class="fg"><label class="fl">Название *</label><input class="fi" id="tTitle" maxlength="255"></div>
+            <div class="fg"><label class="fl">Описание</label><textarea class="ft" id="tDesc"></textarea></div>
+            <div class="fr">
+                <div class="fg"><label class="fl">Статус</label><select class="fs" id="tStatus"><option>Новая</option><option>В работе</option><option>Завершена</option></select></div>
+                <div class="fg"><label class="fl">Исполнитель</label><select class="fs" id="tAssign"><option value="">—</option>${users.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select></div>
+            </div>
+        </div>
+        <div class="md-f"><button class="btn" onclick="closeModal('taskModal')">Отмена</button><button class="btn btn-p" onclick="saveTask()">Сохранить</button></div>
+    </div></div>
+    <div class="mo" id="projModal"><div class="md" style="max-width:480px">
+        <div class="md-h"><h2 id="projModalTitle">Новый проект</h2><button class="btn btn-sm" onclick="closeModal('projModal')">✕</button></div>
+        <div class="md-b"><input type="hidden" id="pEditId">
+            <div class="fg"><label class="fl">Название *</label><input class="fi" id="pName" maxlength="255"></div>
+            <div class="fg"><label class="fl">Описание</label><textarea class="ft" id="pDesc"></textarea></div>
+            <div class="fg"><label class="fl">Статус</label><select class="fs" id="pStatus"><option>Активный</option><option>Завершён</option><option>Приостановлен</option></select></div>
+        </div>
+        <div class="md-f"><button class="btn" onclick="closeModal('projModal')">Отмена</button><button class="btn btn-p" onclick="saveProject()">Сохранить</button></div>
+    </div></div>
+    <div class="mo" id="detailModal"><div class="md" style="max-width:600px">
+        <div class="md-h"><h2 id="detTitle">Детали</h2><button class="btn btn-sm" onclick="closeModal('detailModal')">✕</button></div>
+        <div class="md-b" id="detBody"></div>
+        <div class="md-f"><button class="btn" onclick="closeModal('detailModal')">Закрыть</button></div>
+    </div></div>
+    <div class="mo" id="userModal"><div class="md" style="max-width:440px">
+        <div class="md-h"><h2 id="userModalTitle">Добавить пользователя</h2><button class="btn btn-sm" onclick="closeModal('userModal')">✕</button></div>
+        <div class="md-b"><input type="hidden" id="uEditId">
+            <div class="fg"><label class="fl">Имя *</label><input class="fi" id="uName" maxlength="255"></div>
+            <div class="fg"><label class="fl">Email *</label><input class="fi" id="uEmail" maxlength="255" type="email"></div>
+            <div class="fg"><label class="fl">Роль</label><select class="fs" id="uRole"><option value="Сотрудник">Сотрудник</option><option value="Менеджер">Менеджер</option></select></div>
+        </div>
+        <div class="md-f"><button class="btn" onclick="closeModal('userModal')">Отмена</button><button class="btn btn-p" onclick="saveUser()">Сохранить</button></div>
+    </div></div>`;
+}
+
+// ── MODAL HELPERS ──
+function openModal(id){document.getElementById(id).classList.add('on')}
+function closeModal(id){document.getElementById(id).classList.remove('on')}
+document.addEventListener('click',e=>{if(e.target.classList.contains('mo'))closeModal(e.target.id)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.mo.on').forEach(m=>closeModal(m.id))});
+
+function updSP(){const p=+(document.getElementById('rProb')?.value||3),i=+(document.getElementById('rImp')?.value||3),s=p*i,l=lv(s);
+    const n=document.getElementById('spN'),b=document.getElementById('spB');
+    if(n){n.textContent=s;n.style.color=`var(--${l})`}
+    if(b)b.innerHTML=`<span class="badge b-${l}">${lvRu(l)}</span>`}
+
+function fillProjForm(){document.getElementById('projModalTitle').textContent='Новый проект';document.getElementById('pEditId').value='';document.getElementById('pName').value='';document.getElementById('pDesc').value='';document.getElementById('pStatus').value='Активный'}
+
+function openEditProject(){
+    if(!currentProject)return;
+    document.getElementById('projModalTitle').textContent='Редактировать проект';
+    document.getElementById('pEditId').value=currentProject.id;
+    document.getElementById('pName').value=currentProject.name;
+    document.getElementById('pDesc').value=currentProject.description||'';
+    document.getElementById('pStatus').value=currentProject.status;
+    openModal('projModal');
+}
+
+// ── RISK CRUD ──
+function openRiskForm(id){
+    document.getElementById('riskModalTitle').textContent=id?'Редактировать риск':'Добавить риск';
+    if(id){
+        const r=risks.find(x=>x.id===id);
+        if(!r)return;
+        document.getElementById('rEditId').value=r.id;
+        document.getElementById('rTitle').value=r.title;
+        document.getElementById('rDesc').value=r.description||'';
+        document.getElementById('rProb').value=r.probability;
+        document.getElementById('rImp').value=r.impact;
+        document.getElementById('rOwner').value=r.owner_id;
+        document.getElementById('rCat').value=r.category_id||'';
+        document.getElementById('rTask').value=r.task_id||'';
+        document.getElementById('rStatus').value=r.status;
+        document.getElementById('rStrat').value=r.response_strategy||'';
+    }else{
+        document.getElementById('rEditId').value='';
+        ['rTitle','rDesc','rStrat'].forEach(x=>document.getElementById(x).value='');
+        document.getElementById('rProb').value='3';document.getElementById('rImp').value='3';
+        document.getElementById('rStatus').value='Open';document.getElementById('rCat').value='';document.getElementById('rTask').value='';
+    }
+    updSP();openModal('riskModal');
+}
+
+async function saveRisk(){
+    const id=document.getElementById('rEditId').value;
+    const title=document.getElementById('rTitle').value.trim();
+    if(!title){toast('Введите название','err');return}
+    const body={project_id:currentProject.id,title,description:document.getElementById('rDesc').value.trim(),
+        probability:+document.getElementById('rProb').value,impact:+document.getElementById('rImp').value,
+        owner_id:+document.getElementById('rOwner').value,
+        category_id:document.getElementById('rCat').value?+document.getElementById('rCat').value:null,
+        task_id:document.getElementById('rTask').value?+document.getElementById('rTask').value:null,
+        status:document.getElementById('rStatus').value,response_strategy:document.getElementById('rStrat').value.trim()};
+    try{
+        if(id)await PUT(`${API}/risks/${id}?user_id=${currentUser.id}`,body);
+        else await POST(`${API}/risks/?user_id=${currentUser.id}`,body);
+        toast(id?'Риск обновлён':'Риск добавлен');closeModal('riskModal');
+        risks=await GET(`${API}/risks/?project_id=${currentProject.id}`);render();
+    }catch(e){toast('Ошибка: '+e.message,'err')}
+}
+
+async function deleteRisk(id){if(!confirm('Удалить риск?'))return;
+    try{await DEL(`${API}/risks/${id}?user_id=${currentUser.id}`);toast('Риск удалён');
+        risks=await GET(`${API}/risks/?project_id=${currentProject.id}`);render();}catch(e){toast('Ошибка','err')}}
+
+async function showRiskDetail(id){
+    const r=risks.find(x=>x.id===id);if(!r)return;
+    const l=lv(r.risk_score);
+    document.getElementById('detTitle').textContent=r.title;
+    let hist=[];try{hist=await GET(`${API}/risks/${id}/history`)}catch(e){}
+    const FNAMES={title:'Название',description:'Описание',probability:'Вероятность',impact:'Влияние',
+        risk_score:'Уровень риска',owner_id:'Ответственный',response_strategy:'Стратегия',status:'Статус',
+        category_id:'Категория',task_id:'Задача'};
+    document.getElementById('detBody').innerHTML=`
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
+            <span class="badge b-${l}" style="padding:3px 10px;font-size:.78rem">${lvRu(l)} (${r.risk_score})</span>
+            <span class="badge b-${stCls(r.status)}" style="padding:3px 10px;font-size:.78rem"><span class="b-dot"></span>${stRu(r.status)}</span>
+            ${r.category_name?`<span class="badge" style="background:var(--card2);color:var(--muted);padding:3px 10px;font-size:.78rem">${esc(r.category_name)}</span>`:''}
+        </div>
+        ${r.description?`<div style="margin-bottom:12px;color:var(--muted);line-height:1.6;font-size:.88rem">${esc(r.description)}</div>`:''}
+        <div class="fr" style="gap:10px;margin-bottom:12px">
+            <div class="sc"><div class="sc-l">Вероятность</div><div style="font:600 1.1rem var(--mono);color:var(--${l})">${r.probability}/5</div></div>
+            <div class="sc"><div class="sc-l">Влияние</div><div style="font:600 1.1rem var(--mono);color:var(--${l})">${r.impact}/5</div></div>
+        </div>
+        <div class="fr" style="gap:10px;margin-bottom:12px;font-size:.84rem">
+            <div><span style="color:var(--dim)">Ответственный:</span> ${esc(r.owner_name||'—')}</div>
+            <div><span style="color:var(--dim)">Задача:</span> ${esc(r.task_title||'Общий')}</div>
+        </div>
+        ${r.response_strategy?`<div style="margin-bottom:14px"><div class="fl" style="margin-bottom:4px">Стратегия</div><div class="sc" style="line-height:1.6;font-size:.84rem;color:var(--muted)">${esc(r.response_strategy)}</div></div>`:''}
+        <div class="fl" style="margin-bottom:8px">История изменений</div>
+        ${hist.length?hist.map(h=>`<div class="hi"><div class="hd"></div><div style="flex:1">
+            <div class="hf">${esc(FNAMES[h.field_name]||h.field_name)}</div>
+            <div class="hv"><span class="ho">${esc(h.old_value||'—')}</span><span style="color:var(--dim);font-size:11px">→</span><span class="hn">${esc(h.new_value||'—')}</span></div>
+            <div class="ht">${h.changer_name?esc(h.changer_name)+' · ':''}${new Date(h.changed_at).toLocaleString('ru-RU')}</div>
+        </div></div>`).join(''):'<div class="empty" style="padding:12px">Изменений пока нет</div>'}`;
+    openModal('detailModal');
+}
+
+function rerenderRisks(){
+    const c=document.getElementById('content');
+    if(c&&view==='risks'){
+        const searchEl=document.getElementById('rSearch');
+        const s=searchEl?.value||'';
+        const pos=searchEl?.selectionStart||0;
+        const st=document.getElementById('rFilterStatus')?.value||'';
+        const lvl=document.getElementById('rFilterLevel')?.value||'';
+        const cat=document.getElementById('rFilterCat')?.value||'';
+        const sort=document.getElementById('rSort')?.value||'risk_score-desc';
+        c.innerHTML=renderRisks();
+        const ns=document.getElementById('rSearch');if(ns){ns.value=s;ns.focus();ns.selectionStart=ns.selectionEnd=pos}
+        const nst=document.getElementById('rFilterStatus');if(nst)nst.value=st;
+        const nl=document.getElementById('rFilterLevel');if(nl)nl.value=lvl;
+        const nc=document.getElementById('rFilterCat');if(nc)nc.value=cat;
+        const nso=document.getElementById('rSort');if(nso)nso.value=sort;
+    }
+}
+
+function exportXLSX(){
+    const st=document.getElementById('rFilterStatus')?.value||'';
+    const lvl=document.getElementById('rFilterLevel')?.value||'';
+    const cat=document.getElementById('rFilterCat')?.value||'';
+    const q=document.getElementById('rSearch')?.value||'';
+    const[sB,sO]=(document.getElementById('rSort')?.value||'risk_score-desc').split('-');
+    let params=new URLSearchParams();
+    params.set('project_id',currentProject.id);
+    if(st)params.set('status',st);
+    if(lvl)params.set('level',lvl);
+    if(cat)params.set('category_id',cat);
+    if(q)params.set('search',q);
+    params.set('sort_by',sB);params.set('sort_order',sO);
+    window.open(`${API}/risks/export/csv?${params.toString()}`,'_blank');
+    toast('Экспорт');
+}
+
+// ── TASK CRUD ──
+function openTaskForm(id){
+    document.getElementById('taskModalTitle').textContent=id?'Редактировать задачу':'Добавить задачу';
+    if(id){const t=tasks.find(x=>x.id===id);if(!t)return;
+        document.getElementById('tEditId').value=t.id;document.getElementById('tTitle').value=t.title;
+        document.getElementById('tDesc').value=t.description||'';document.getElementById('tStatus').value=t.status;
+        document.getElementById('tAssign').value=t.assigned_to||'';
+    }else{document.getElementById('tEditId').value='';['tTitle','tDesc'].forEach(x=>document.getElementById(x).value='');
+        document.getElementById('tStatus').value='Новая';document.getElementById('tAssign').value=''}
+    openModal('taskModal');
+}
+
+async function saveTask(){
+    const id=document.getElementById('tEditId').value;
+    const title=document.getElementById('tTitle').value.trim();
+    if(!title){toast('Введите название','err');return}
+    const body={project_id:currentProject.id,title,description:document.getElementById('tDesc').value.trim(),
+        status:document.getElementById('tStatus').value,
+        assigned_to:document.getElementById('tAssign').value?+document.getElementById('tAssign').value:null};
+    try{if(id)await PUT(`${API}/tasks/${id}`,body);else await POST(`${API}/tasks/`,body);
+        toast(id?'Задача обновлена':'Задача добавлена');closeModal('taskModal');
+        tasks=await GET(`${API}/tasks/?project_id=${currentProject.id}`);render();
+    }catch(e){toast('Ошибка: '+e.message,'err')}
+}
+
+async function deleteTask(id){if(!confirm('Удалить задачу?'))return;
+    try{await DEL(`${API}/tasks/${id}?user_id=${currentUser.id}`);toast('Задача удалена');
+        tasks=await GET(`${API}/tasks/?project_id=${currentProject.id}`);render();}catch(e){toast('Ошибка','err')}}
+
+// ── USER CRUD ──
+function openUserForm(id){
+    document.getElementById('userModalTitle').textContent=id?'Редактировать пользователя':'Добавить пользователя';
+    if(id){const u=users.find(x=>x.id===id);if(!u)return;
+        document.getElementById('uEditId').value=u.id;document.getElementById('uName').value=u.name;
+        document.getElementById('uEmail').value=u.email;document.getElementById('uRole').value=u.role;
+    }else{document.getElementById('uEditId').value='';['uName','uEmail'].forEach(x=>document.getElementById(x).value='');
+        document.getElementById('uRole').value='Сотрудник'}
+    openModal('userModal');
+}
+
+async function saveUser(){
+    const id=document.getElementById('uEditId').value;
+    const name=document.getElementById('uName').value.trim();
+    const email=document.getElementById('uEmail').value.trim();
+    if(!name||!email){toast('Заполните имя и email','err');return}
+    const body={name,email,role:document.getElementById('uRole').value};
+    try{
+        if(id)await PUT(`${API}/users/${id}?manager_id=${currentUser.id}`,body);
+        else await POST(`${API}/users/`,body);
+        toast(id?'Пользователь обновлён':'Пользователь добавлен');closeModal('userModal');
+        users=await GET(`${API}/users/`);render();
+    }catch(e){toast('Ошибка: '+e.message,'err')}
+}
+
+async function deleteUser(id){
+    const u=users.find(x=>x.id===id);
+    if(u&&u.id===currentUser.id){toast('Нельзя удалить себя','err');return}
+    if(!confirm(`Удалить пользователя «${u?u.name:''}»?`))return;
+    try{
+        const resp=await fetch(`${API}/users/${id}?manager_id=${currentUser.id}`,{method:'DELETE'});
+        if(resp.ok||resp.status===204){toast('Пользователь удалён');users=await GET(`${API}/users/`);render()}
+        else{const err=await resp.json().catch(()=>({}));toast('Ошибка: '+(err.detail||resp.status),'err')}
+    }catch(e){toast('Ошибка: '+e.message,'err')}
+}
+
+// ── PROJECT CRUD ──
+async function saveProject(){
+    const id=document.getElementById('pEditId').value;
+    const name=document.getElementById('pName').value.trim();
+    if(!name){toast('Введите название','err');return}
+    const body={name,description:document.getElementById('pDesc').value.trim(),status:document.getElementById('pStatus').value};
+    try{
+        if(id){
+            await PUT(`${API}/projects/${id}?user_id=${currentUser.id}`,body);
+            toast('Проект обновлён');
+        }else{
+            const p=await POST(`${API}/projects/?user_id=${currentUser.id}`,body);
+            toast('Проект создан');
+        }
+        closeModal('projModal');
+        projects=await GET(`${API}/projects/?user_id=${currentUser.id}`);
+        if(id) currentProject=projects.find(x=>x.id===+id)||projects[0];
+        else currentProject=projects[projects.length-1]||projects[0];
+        await loadDashboard();
+    }catch(e){toast('Ошибка: '+e.message,'err')}
+}
+
+async function deleteProject(){
+    if(!currentProject)return;
+    if(!confirm(`Удалить проект «${currentProject.name}»? Все задачи и риски будут удалены!`))return;
+    try{
+        await DEL(`${API}/projects/${currentProject.id}?user_id=${currentUser.id}`);
+        toast('Проект удалён');
+        currentProject=null;
+        projects=await GET(`${API}/projects/?user_id=${currentUser.id}`);
+        if(projects.length) currentProject=projects[0];
+        await loadDashboard();
+    }catch(e){toast('Ошибка: '+e.message,'err')}
+}
+
+// ── MEMBERS ──
+let _loadingMembers = false;
+async function loadMembers(){
+    if(!currentProject || _loadingMembers) return;
+    _loadingMembers = true;
+    try{
+        const members=await GET(`${API}/projects/${currentProject.id}/members`);
+        const el=document.getElementById('membersList');
+        if(el)el.innerHTML=members.length?`<div class="tw"><table><thead><tr><th>Имя</th><th>Роль</th><th></th></tr></thead><tbody>${members.map(m=>
+            `<tr><td>${esc(m.user_name)}</td><td><span class="badge" style="background:var(--card2);color:var(--muted)">${esc(m.user_role)}</span></td>
+            <td style="text-align:right">${isMgr()?`<button class="btn btn-sm btn-d" onclick="removeMember(${m.user_id})">✕</button>`:''}</td></tr>`).join('')}</tbody></table></div>`
+            :'<div class="empty">Нет участников</div>';
+    }catch(e){console.error('loadMembers error',e)}
+    _loadingMembers = false;
+}
+
+async function addMember(){
+    const uid=+document.getElementById('addMemberSelect').value;
+    try{await POST(`${API}/projects/${currentProject.id}/members?user_id=${currentUser.id}`,{user_id:uid});toast('Участник добавлен');await loadMembers();}catch(e){toast('Ошибка: '+e.message,'err')}}
+
+async function removeMember(uid){
+    if(uid === currentUser.id){
+        if(!confirm('Вы удаляете себя из проекта. После этого вы потеряете доступ к нему. Продолжить?'))return;
+    }
+    try{
+        const resp = await fetch(`${API}/projects/${currentProject.id}/members/${uid}?current_user_id=${currentUser.id}`,{method:'DELETE'});
+        if(resp.ok || resp.status===204){
+            toast('Участник удалён');
+            if(uid === currentUser.id){
+                currentProject=null;
+                await loadDashboard();
+            } else {
+                await loadMembers();
+            }
+        }
+        else{const err=await resp.json().catch(()=>({}));toast('Ошибка: '+(err.detail||resp.status),'err')}
+    }catch(e){toast('Ошибка: '+e.message,'err')}}
+
+// Load members when project tab is shown
+function afterRender(){if(view==='project')loadMembers()}
+
+init();
+</script>
+</body>
+</html>
